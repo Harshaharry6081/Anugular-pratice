@@ -1,0 +1,95 @@
+<div class="container">
+  <header>
+    <h1>User Directory</h1>
+    <p>A list of users fetched from JSONPlaceholder</p>
+    <button class="btn btn-primary" (click)="openModal()">Add User</button>
+  </header>
+
+  <main>
+    <div class="table-container">
+      @if (users.length > 0) {
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>Website</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (user of users; track user.id) {
+          <tr appHighlight>
+            <td>{{ user.id }}</td>
+            <td>{{ user.name }}</td>
+            <td>{{ user.email }}</td>
+            <td>{{ user.phone }}</td>
+            <td>
+              <a [href]="'http://' + user.website" target="_blank" rel="noopener noreferrer">
+                {{ user.website }}
+              </a>
+            </td>
+            <td class="actions">
+              <button class="btn btn-sm btn-secondary" (click)="openModal(user)">Edit</button>
+              <button class="btn btn-sm btn-danger" (click)="deleteUser(user.id)">Delete</button>
+            </td>
+          </tr>
+          }
+        </tbody>
+      </table>
+      } @else {
+      <div class="loading">Loading users...</div>
+      }
+    </div>
+  </main>
+
+  <!-- Modal -->
+  @if (isModalOpen) {
+  <div class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>{{ selectedUser ? 'Edit User' : 'Add User' }}</h2>
+        <button class="close-btn" (click)="closeModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form [formGroup]="userForm" (ngSubmit)="saveUser()">
+          <div class="form-group">
+            <label for="name">Name</label>
+            <input type="text" id="name" formControlName="name" required>
+            @if (userForm.get('name')?.invalid && userForm.get('name')?.touched) {
+            <div class="error">Name is required</div>
+            }
+          </div>
+          <div class="form-group">
+            <label for="email">Email</label>
+            <input type="email" id="email" formControlName="email" required>
+            @if (userForm.get('email')?.invalid && userForm.get('email')?.touched) {
+            <div class="error">Valid email is required</div>
+            }
+          </div>
+          <div class="form-group">
+            <label for="phone">Phone</label>
+            <input type="text" id="phone" formControlName="phone" required>
+            @if (userForm.get('phone')?.invalid && userForm.get('phone')?.touched) {
+            <div class="error">Phone is required</div>
+            }
+          </div>
+          <div class="form-group">
+            <label for="website">Website</label>
+            <input type="text" id="website" formControlName="website" required>
+            @if (userForm.get('website')?.invalid && userForm.get('website')?.touched) {
+            <div class="error">Website is required</div>
+            }
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" (click)="closeModal()">Cancel</button>
+            <button type="submit" class="btn btn-primary" [disabled]="userForm.invalid">Save</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  }
+</div>
